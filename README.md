@@ -1,4 +1,6 @@
-![example workflow](https://github.com/dtc-ice-sheets/dtc_is_notebooks/actions/workflows/dtc_is_notebooks_test.yml/badge.svg)
+![Tests](https://github.com/dtc-ice-sheets/dtc_is_notebooks/actions/workflows/dtc_is_notebooks_test.yml/badge.svg)
+![Deployment](https://github.com/dtc-ice-sheets/dtc_is_notebooks/actions/workflows/dtc_is_notebooks_deploy.yml/badge.svg)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DTC-Ice-Sheets/dtc_is_notebooks/blob/main/LICENSE)
 
 # DTC Ice Sheets — Notebooks
 
