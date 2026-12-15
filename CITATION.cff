@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "DTC-IS Notebooks"
+abstract: >-
+  Jupyter demonstrator notebooks for the Digital Twin Component for Ice
+  Sheets (DTC-IS), an ESA-funded, EO-driven digital twin project under the
+  Digital Twin Earth initiative. The notebooks cover the project's use
+  cases: hydropower, EU sea level response fingerprint, state and fate of
+  Antarctic ice shelves, and enhanced surface climate.
+authors:
+  - name: "DTC-IS consortium"
+    email: support@dtc-ice-sheets.org
+    website: "https://dtc-ice-sheets.org/"
+license: MIT
+repository-code: "https://github.com/DTC-Ice-Sheets/dtc_is_notebooks"
+keywords:
+  - ice sheets
+  - digital twin
+  - Jupyter notebooks
+  - earth observation
+  - Greenland
+  - Antarctica
