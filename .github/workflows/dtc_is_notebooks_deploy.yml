@@ -1,0 +1,85 @@
+# When merging to main, bump the version if needed, tag it, and create a GitHub release.
+# Versioning follows the other DTC Ice Sheets packages (see generic_deploy.yml in those repositories).
+name: dtc_is_notebooks_deploy
+
+on:
+  push:
+    branches:
+      - main # only on main (and implicitly not tags)
+  workflow_dispatch: # allow manual triggering of the workflow
+
+jobs:
+  release:
+    if: github.actor != 'ew-version-bumper[bot]'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+    permissions:
+      contents: write
+
+    steps:
+      # Bumping versions with github app token: https://github.com/orgs/community/discussions/25305
+      - uses: actions/create-github-app-token@v1
+        id: app-token
+        with:
+          app-id: ${{ secrets.VERSION_BUMPER_APPID }}
+          private-key: ${{ secrets.VERSION_BUMPER_SECRET }}
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+
+      - name: Prepare repository for interaction
+        # we have to manually set the username and email before we can commit and push
+        # for some reason, actions/checkout pulls in tags attached to dangling commits, so we need to remove those too
+        # lastly, we set pull.rebase false to suppress a hint message and use the bot token to authenticate
+        # We use an app token to authenticate and thus bypass main branch protection.
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config --global user.name "ew-version-bumper[bot]"
+          git config --global user.email "200976665+ew-version-bumper[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+          git config --global pull.rebase false
+          git tag -d $(git tag -l)
+          git fetch --tags
+
+      - name: Upversion package if necessary and add git tag
+        id: push_tags
+        # The CI/CD will automatically increase the patch version when a PR is merged into main. Major and minor bumps
+        # should be performed manually by updating the package version in pyproject.toml. In order to avoid bumping the
+        # patch immediately following someone's manual bump (i.e. if someone has marked this as 1.0.0 in their PR, we do
+        # not want CI/CD to overwrite this as 1.0.1 on PR merge), we first check whether the version specified in
+        # pyproject.toml already exists within our git tags. If it does not, we tag as-is. If it does, we bump the patch
+        # version, commit the change, and tag.
+        # Additionally, we add "|| exit 1" to ensure that if the tag already exists, the build fails.
+        # The tag may already exist if there were two merges to main in rapid succession.
+        # This isn't a problem, as we'll simply deploy next time.
+        run: |
+          version=$(poetry version --short)
+          if [ $(git tag -l "$version") ]; then
+              poetry version patch
+              version=$(poetry version --short)
+              git commit -am "Bump version to $version"
+              git tag "$version" || exit 1
+              git push --atomic origin main "refs/tags/$version"
+          else
+              git tag "$version" || exit 1
+              git push origin "refs/tags/$version"
+          fi
+          echo "full_version=$version" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v1
+        with:
+          body: "This is an automatically generated build release.\nPlease view CHANGELOG.md for additional details."
+          tag_name: ${{ steps.push_tags.outputs.full_version }}
