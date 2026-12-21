@@ -41,7 +41,7 @@ prov = {extras = ["dot"], version = "^3.3.0"}
 graphviz = "^0.21"
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^8.4.2"
+pytest = ">=8.4.2,<10.0.0"
 typeguard = "^4.4.4"
 pre-commit = "^4.5"
 ruff = "^0.14.7"
